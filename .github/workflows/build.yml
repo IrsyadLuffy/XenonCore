@@ -25,7 +25,7 @@ jobs:
       - name: Configure project
         run: |
           cmake -S . -B build \
-            -DCMAKE_BUILD_TYPE=Release
+            -DCMAKE_BUILD_TYPE=Debug
 
       - name: Compile XenonCore
         run: cmake --build build --parallel 2
