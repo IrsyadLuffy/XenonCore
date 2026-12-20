@@ -433,6 +433,29 @@ int main() {
     assert(cpu.execute(crand_instruction));
     assert((cpu.state.cr & (1u << (31 - 3))) == 0);
 
+        // Test CROR - both source bits set
+    cpu.reset(0x1000);
+
+    cpu.state.cr =
+        (1u << (31 - 5)) |
+        (1u << (31 - 7));
+
+    uint32_t cror_instruction =
+        (19u << 26) |
+        (3u << 21) |
+        (5u << 16) |
+        (7u << 11) |
+        (449u << 1);
+
+    assert(cpu.execute(cror_instruction));
+    assert((cpu.state.cr & (1u << (31 - 3))) != 0);
+
+    // Test CROR - both source bits clear
+    cpu.reset(0x1000);
+    cpu.state.cr = 0;
+
+    assert(cpu.execute(cror_instruction));
+    assert((cpu.state.cr & (1u << (31 - 3))) == 0);
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
