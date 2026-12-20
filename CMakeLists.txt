@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(XenonCore
-    VERSION 0.2.0
+    VERSION 0.3.0
     LANGUAGES CXX
 )
 
@@ -42,4 +42,17 @@ target_include_directories(memory_tests PRIVATE include)
 add_test(
     NAME XenonMemory_Tests
     COMMAND memory_tests
+)
+
+# CPU memory integration tests
+add_executable(cpu_memory_tests
+    tests/cpu_memory_tests.cpp
+    src/cpu.cpp
+)
+
+target_include_directories(cpu_memory_tests PRIVATE include)
+
+add_test(
+    NAME XenonCPU_Memory_Tests
+    COMMAND cpu_memory_tests
 )
