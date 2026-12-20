@@ -545,6 +545,27 @@ int main() {
 
     assert(cpu.execute(crandc_instruction));
     assert((cpu.state.cr & (1u << (31 - 3))) == 0);
+
+    // Test CRORC - both source bits clear
+    cpu.reset(0x1000);
+    cpu.state.cr = 0;
+
+    uint32_t crorc_instruction =
+        (19u << 26) |
+        (3u << 21) |
+        (5u << 16) |
+        (7u << 11) |
+        (417u << 1);
+
+    assert(cpu.execute(crorc_instruction));
+    assert((cpu.state.cr & (1u << (31 - 3))) != 0);
+
+    // Test CRORC - source A clear, source B set
+    cpu.reset(0x1000);
+    cpu.state.cr = (1u << (31 - 7));
+
+    assert(cpu.execute(crorc_instruction));
+    assert((cpu.state.cr & (1u << (31 - 3))) == 0);
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
