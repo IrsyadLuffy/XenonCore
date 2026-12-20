@@ -298,7 +298,7 @@ int main() {
 
     uint32_t bc_ignore_ctr_instruction =
         (16u << 26) |
-        (4u << 21) |
+        (12u << 21) |
         (2u << 16) |
         8u;
 
