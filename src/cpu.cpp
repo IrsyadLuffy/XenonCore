@@ -360,6 +360,31 @@ bool Cpu::execute(uint32_t instruction) {
 
                 break;
             }
+
+                // MCRXR - Move XER to Condition Register
+                case 512: {
+                    const uint32_t bf =
+                        (instruction >> 23) & 0x07;
+
+                    const uint32_t shift =
+                        28 - (bf * 4);
+
+                    // Transfer XER SO, OV and CA into CR.
+                    const uint32_t xer_field =
+                        (state.xer >> 28) & 0x0E;
+
+                    const uint32_t mask =
+                        0xFu << shift;
+
+                    state.cr =
+                        (state.cr & ~mask) |
+                        (xer_field << shift);
+
+                    // Clear XER SO, OV and CA.
+                    state.xer &= ~0xE0000000u;
+
+                    break;
+                }
                 
                 // ADD
                 case 266:
