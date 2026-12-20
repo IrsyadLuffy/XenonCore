@@ -27,7 +27,31 @@ bool Cpu::execute(uint32_t instruction) {
     const uint32_t rb = (instruction >> 11) & 0x1F;
 
     switch (opcode) {
+    
+    // Unconditional Branch (b)
+    case 18: {
+        int32_t displacement =
+            static_cast<int32_t>(instruction & 0x03FFFFFC);
 
+        if (displacement & 0x02000000) {
+            displacement -= 0x04000000;
+        }
+
+        const bool absolute = (instruction & 2) != 0;
+        const bool link = (instruction & 1) != 0;
+
+        if (link) {
+            state.lr = state.pc + 4;
+        }
+
+        const uint32_t target = absolute
+            ? static_cast<uint32_t>(displacement)
+            : state.pc + static_cast<uint32_t>(displacement);
+
+        state.pc = target - 4;
+        break;
+    }
+        
         // ADDI
         case 14: {
             const int32_t imm =
