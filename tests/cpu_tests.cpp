@@ -367,6 +367,47 @@ int main() {
 
     assert(cpu.execute(cmpw_instruction));
     assert((cpu.state.cr >> 28) == 0x2);
+
+
+    // Test CMPW - negative signed comparison
+    cpu.reset(0x1000);
+
+    cpu.state.gpr[6] = 0xFFFFFFF6u; // -10
+    cpu.state.gpr[8] = 5u;
+
+    uint32_t cmpw_negative_instruction =
+        (31u << 26) |
+        (6u << 16) |
+        (8u << 11);
+
+    assert(cpu.execute(cmpw_negative_instruction));
+    assert((cpu.state.cr >> 28) == 0x8);
+
+    // Test CMPW - comparison into CR2
+    cpu.reset(0x1000);
+
+    cpu.state.gpr[6] = 30u;
+    cpu.state.gpr[8] = 20u;
+
+    uint32_t cmpw_cr2_instruction =
+        (31u << 26) |
+        (2u << 23) |
+        (6u << 16) |
+        (8u << 11);
+
+    assert(cpu.execute(cmpw_cr2_instruction));
+    assert(((cpu.state.cr >> 20) & 0xF) == 0x4);
+
+    // Test CMPW - XER Summary Overflow propagation
+    cpu.reset(0x1000);
+
+    cpu.state.gpr[6] = 10u;
+    cpu.state.gpr[8] = 20u;
+    cpu.state.xer = 0x80000000u;
+
+    assert(cpu.execute(cmpw_negative_instruction));
+    assert((cpu.state.cr >> 28) == 0x9);
+
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
