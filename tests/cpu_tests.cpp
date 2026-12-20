@@ -149,6 +149,22 @@ int main() {
     assert(cpu.execute(eqv_instruction));
     assert(cpu.state.gpr[7] == 0x00000000u);
 
+    // Test SUBF
+    cpu.reset(0x1000);
+
+    cpu.state.gpr[6] = 0x00000010u;
+    cpu.state.gpr[8] = 0x00000030u;
+
+    uint32_t subf_instruction =
+        (31u << 26) |
+        (7u << 21) |
+        (6u << 16) |
+        (8u << 11) |
+        (40u << 1);
+
+    assert(cpu.execute(subf_instruction));
+    assert(cpu.state.gpr[7] == 0x00000020u);
+
     std::cout << "All XenonCore CPU tests passed!\n";
 
     return 0;
