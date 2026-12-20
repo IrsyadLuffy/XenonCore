@@ -718,6 +718,24 @@ int main() {
         1u;
 
     assert(!cpu.execute(mtcrf_instruction));
+
+    // Test MFCR - copy entire CR into GPR3
+    cpu.reset(0x1000);
+    cpu.state.cr = 0x12345678;
+    cpu.state.gpr[3] = 0;
+
+    uint32_t mfcr_instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (19u << 1);
+
+    assert(cpu.execute(mfcr_instruction));
+
+    // GPR3 should receive the entire CR value
+    assert(cpu.state.gpr[3] == 0x12345678);
+
+    // CR must remain unchanged
+    assert(cpu.state.cr == 0x12345678);
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
