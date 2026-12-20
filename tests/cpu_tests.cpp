@@ -85,6 +85,22 @@ int main() {
     assert(cpu.execute(nor_instruction));
     assert(cpu.state.gpr[7] == 0x00000000u);
 
+    // Test AND
+    cpu.reset(0x1000);
+
+    cpu.state.gpr[6] = 0xFFFF0000u;
+    cpu.state.gpr[8] = 0x0F0F0F0Fu;
+
+    uint32_t and_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (28u << 1);
+
+    assert(cpu.execute(and_instruction));
+    assert(cpu.state.gpr[7] == 0x0F0F0000u);
+
     std::cout << "All XenonCore CPU tests passed!\n";
 
     return 0;
