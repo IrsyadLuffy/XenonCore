@@ -152,6 +152,31 @@ bool Cpu::execute(uint32_t instruction) {
                 (instruction >> 11) & 0x1F;
 
             switch (xo) {
+
+                // MCRF
+                case 0: {
+                    const uint32_t bf =
+                        (instruction >> 23) & 0x7;
+
+                    const uint32_t bfa =
+                        (instruction >> 18) & 0x7;
+
+                    const uint32_t destination_shift =
+                        (7 - bf) * 4;
+
+                    const uint32_t source_shift =
+                        (7 - bfa) * 4;
+
+                    const uint32_t source_field =
+                        (state.cr >> source_shift) & 0xF;
+
+                    state.cr =
+                        (state.cr & ~(0xFu << destination_shift)) |
+                        (source_field << destination_shift);
+
+                    break;
+                }
+                
                 // CRAND
                 case 257: {
                     const uint32_t bit_bt = 1u << (31 - bt);
