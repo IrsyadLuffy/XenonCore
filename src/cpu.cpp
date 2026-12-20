@@ -52,6 +52,50 @@ bool Cpu::execute(uint32_t instruction) {
         break;
     }
         
+        // Conditional Branch (bc)
+        case 16: {
+    const uint32_t bo = (instruction >> 21) & 0x1F;
+    const uint32_t bi = (instruction >> 16) & 0x1F;
+
+    const int32_t displacement =
+        static_cast<int16_t>(instruction & 0xFFFC);
+
+    bool ctr_ok = true;
+    bool cond_ok = true;
+
+    // Check and decrement CTR.
+    if ((bo & 0x04) == 0) {
+        state.ctr--;
+        ctr_ok = ((state.ctr != 0) != ((bo & 0x02) != 0));
+    }
+
+    // Check the condition register.
+    if ((bo & 0x10) == 0) {
+        const bool cr_bit =
+            ((state.cr >> (31 - bi)) & 1) != 0;
+
+        cond_ok = (cr_bit == ((bo & 0x08) != 0));
+    }
+
+    // Update link register if LK is set.
+    if (instruction & 1) {
+        state.lr = state.pc + 4;
+    }
+
+    // Execute branch if both conditions pass.
+    if (ctr_ok && cond_ok) {
+        const bool absolute = (instruction & 2) != 0;
+
+        const uint32_t target = absolute
+            ? static_cast<uint32_t>(displacement)
+            : state.pc + static_cast<uint32_t>(displacement);
+
+        state.pc = target - 4;
+    }
+
+    break;
+}
+
         // ADDI
         case 14: {
             const int32_t imm =
