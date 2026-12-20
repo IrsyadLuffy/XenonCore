@@ -619,6 +619,20 @@ int main() {
 
     assert(cpu.execute(creqv_instruction));
     assert((cpu.state.cr & (1u << (31 - 3))) == 0);
+
+    // Test MCRF - copy CR2 into CR5
+    cpu.reset(0x1000);
+    cpu.state.cr = 0x12345678;
+
+    uint32_t mcrf_instruction =
+        (19u << 26) |
+        (5u << 23) |
+        (2u << 18);
+
+    assert(cpu.execute(mcrf_instruction));
+
+    // CR2 (3) should be copied into CR5
+    assert(cpu.state.cr == 0x12345378);
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
