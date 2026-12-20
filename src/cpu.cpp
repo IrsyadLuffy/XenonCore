@@ -160,7 +160,12 @@ bool Cpu::execute(uint32_t instruction) {
                 case 40:
                     state.gpr[rt] = state.gpr[rb] - state.gpr[ra];
                     break;
-
+                
+                // XOR
+                case 316:
+                    state.gpr[ra] = state.gpr[rt] ^ state.gpr[rb];
+                    break;
+                
                 default:
                     return false;
             }
