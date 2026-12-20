@@ -218,6 +218,28 @@ int main() {
     assert(cpu.execute(branch_link_instruction));
     assert(cpu.state.pc == 0x1008);
     assert(cpu.state.lr == 0x1004);
+
+    // Test conditional branch (BC) - condition true
+    cpu.reset(0x1000);
+
+    cpu.state.cr = (1u << 29);
+
+    uint32_t bc_instruction =
+        (16u << 26) |
+        (12u << 21) |
+        (2u << 16) |
+        8u;
+
+    assert(cpu.execute(bc_instruction));
+    assert(cpu.state.pc == 0x1008);
+
+    // Test conditional branch (BC) - condition false
+    cpu.reset(0x1000);
+
+    cpu.state.cr = 0;
+
+    assert(cpu.execute(bc_instruction));
+    assert(cpu.state.pc == 0x1004);
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
