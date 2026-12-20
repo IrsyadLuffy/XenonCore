@@ -335,6 +335,38 @@ int main() {
     assert(cpu.execute(bc_ignore_both_instruction));
     assert(cpu.state.ctr == 0);
     assert(cpu.state.pc == 0x1008);
+
+    // Test CMPW - less than
+    cpu.reset(0x1000);
+
+    cpu.state.gpr[6] = 10;
+    cpu.state.gpr[8] = 20;
+
+    uint32_t cmpw_instruction =
+        (31u << 26) |
+        (6u << 16) |
+        (8u << 11);
+
+    assert(cpu.execute(cmpw_instruction));
+    assert((cpu.state.cr >> 28) == 0x8);
+
+    // Test CMPW - greater than
+    cpu.reset(0x1000);
+
+    cpu.state.gpr[6] = 30;
+    cpu.state.gpr[8] = 20;
+
+    assert(cpu.execute(cmpw_instruction));
+    assert((cpu.state.cr >> 28) == 0x4);
+
+    // Test CMPW - equal
+    cpu.reset(0x1000);
+
+    cpu.state.gpr[6] = 20;
+    cpu.state.gpr[8] = 20;
+
+    assert(cpu.execute(cmpw_instruction));
+    assert((cpu.state.cr >> 28) == 0x2);
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
