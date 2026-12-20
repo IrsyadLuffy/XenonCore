@@ -117,6 +117,22 @@ int main() {
     assert(cpu.execute(andc_instruction));
     assert(cpu.state.gpr[7] == 0xF0F0F0F0u);
 
+    // Test ORC
+    cpu.reset(0x1000);
+
+    cpu.state.gpr[6] = 0x00000000u;
+    cpu.state.gpr[8] = 0x0F0F0F0Fu;
+
+    uint32_t orc_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (412u << 1);
+
+    assert(cpu.execute(orc_instruction));
+    assert(cpu.state.gpr[7] == 0xF0F0F0F0u);
+
     std::cout << "All XenonCore CPU tests passed!\n";
 
     return 0;
