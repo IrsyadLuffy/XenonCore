@@ -289,6 +289,22 @@ int main() {
     assert(cpu.execute(bc_ctr_cr_instruction));
     assert(cpu.state.ctr == 1);
     assert(cpu.state.pc == 0x1004);
+
+    // Test conditional branch (BC) - ignore CTR, CR true
+    cpu.reset(0x1000);
+
+    cpu.state.ctr = 0;
+    cpu.state.cr = (1u << 29);
+
+    uint32_t bc_ignore_ctr_instruction =
+        (16u << 26) |
+        (16u << 21) |
+        (2u << 16) |
+        8u;
+
+    assert(cpu.execute(bc_ignore_ctr_instruction));
+    assert(cpu.state.ctr == 0);
+    assert(cpu.state.pc == 0x1008);
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
