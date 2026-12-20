@@ -633,6 +633,24 @@ int main() {
 
     // CR2 (3) should be copied into CR5
     assert(cpu.state.cr == 0x12345378);
+
+    // Test MCRXR - transfer XER status bits into CR2
+    cpu.reset(0x1000);
+    cpu.state.cr = 0x12345678;
+    cpu.state.xer = 0xA0000005;
+
+    uint32_t mcrxr_instruction =
+        (31u << 26) |
+        (2u << 23) |
+        (512u << 1);
+
+    assert(cpu.execute(mcrxr_instruction));
+
+    // SO -> LT, OV -> GT, CA -> EQ
+    assert(cpu.state.cr == 0x12A45678);
+
+    // XER status bits must be cleared
+    assert(cpu.state.xer == 0x00000005);
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
