@@ -5,7 +5,7 @@
 #include <cstdint>
 
 namespace xenon {
-
+class Memory;
 struct CpuState {
     std::array<uint32_t, 32> gpr{};
 
@@ -26,6 +26,8 @@ public:
 
     // Execute one PowerPC instruction.
     bool execute(uint32_t instruction);
+    // Execute one PowerPC instruction with memory access.
+    bool execute(uint32_t instruction, Memory& memory);
 
     CpuState state;
 };
