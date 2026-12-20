@@ -408,6 +408,31 @@ int main() {
     assert(cpu.execute(cmpw_negative_instruction));
     assert((cpu.state.cr >> 28) == 0x9);
 
+    // Test CRAND - both source bits set
+    cpu.reset(0x1000);
+
+    cpu.state.cr =
+        (1u << (31 - 5)) |
+        (1u << (31 - 7));
+
+    uint32_t crand_instruction =
+        (19u << 26) |
+        (3u << 21) |
+        (5u << 16) |
+        (7u << 11) |
+        (257u << 1);
+
+    assert(cpu.execute(crand_instruction));
+    assert((cpu.state.cr & (1u << (31 - 3))) != 0);
+
+    // Test CRAND - one source bit clear
+    cpu.reset(0x1000);
+
+    cpu.state.cr = (1u << (31 - 5));
+
+    assert(cpu.execute(crand_instruction));
+    assert((cpu.state.cr & (1u << (31 - 3))) == 0);
+
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
