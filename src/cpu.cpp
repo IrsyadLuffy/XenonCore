@@ -385,6 +385,40 @@ bool Cpu::execute(uint32_t instruction) {
 
                     break;
                 }
+
+                // MTCRF - Move To Condition Register Fields
+                case 144: {
+                    const uint32_t rs =
+                        (instruction >> 21) & 0x1F;
+
+                    const uint32_t fxm =
+                        (instruction >> 12) & 0xFF;
+
+                    const uint32_t source =
+                        state.gpr[rs];
+
+                    for (uint32_t field = 0; field < 8; ++field) {
+                        const uint32_t field_bit =
+                            1u << (7 - field);
+
+                        if (fxm & field_bit) {
+                            const uint32_t shift =
+                                28 - (field * 4);
+
+                            const uint32_t mask =
+                                0xFu << shift;
+
+                            const uint32_t value =
+                                (source >> shift) & 0xF;
+
+                            state.cr =
+                                (state.cr & ~mask) |
+                                (value << shift);
+                        }
+                    }
+
+                    break;
+                }
                 
                 // ADD
                 case 266:
