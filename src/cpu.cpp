@@ -386,6 +386,16 @@ bool Cpu::execute(uint32_t instruction) {
                     break;
                 }
 
+                // MFCR - Move From Condition Register
+                case 19: {
+                    const uint32_t rt =
+                        (instruction >> 21) & 0x1F;
+
+                    state.gpr[rt] = state.cr;
+
+                    break;
+                }
+                
                 // MTCRF - Move To Condition Register Fields
                 case 144: {
                     const uint32_t rs =
