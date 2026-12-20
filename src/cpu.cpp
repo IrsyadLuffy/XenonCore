@@ -144,6 +144,40 @@ bool Cpu::execute(uint32_t instruction) {
 
             switch (xo) {
 
+            // CMPW - Compare Word
+            case 0: {
+                const uint32_t bf = (instruction >> 23) & 0x07;
+
+                const int32_t lhs =
+                    static_cast<int32_t>(state.gpr[ra]);
+
+                const int32_t rhs =
+                    static_cast<int32_t>(state.gpr[rb]);
+
+                uint32_t cr_field = 0;
+
+                if (lhs < rhs) {
+                    cr_field = 0x8;
+                } else if (lhs > rhs) {
+                    cr_field = 0x4;
+                } else {
+                    cr_field = 0x2;
+                }
+
+                if (state.xer & 0x80000000u) {
+                    cr_field |= 0x1;
+                }
+
+                const uint32_t shift = 28 - (bf * 4);
+                const uint32_t mask = 0xFu << shift;
+
+                state.cr =
+                    (state.cr & ~mask) |
+                    (cr_field << shift);
+
+                break;
+            }
+                
                 // ADD
                 case 266:
                     state.gpr[rt] =
