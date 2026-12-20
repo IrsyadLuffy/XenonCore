@@ -487,6 +487,34 @@ int main() {
 
     assert(cpu.execute(crxor_instruction));
     assert((cpu.state.cr & (1u << (31 - 3))) == 0);
+
+    // Test CRNOR - both source bits clear
+    cpu.reset(0x1000);
+    cpu.state.cr = 0;
+
+    uint32_t crnor_instruction =
+        (19u << 26) |
+        (3u << 21) |
+        (5u << 16) |
+        (7u << 11) |
+        (33u << 1);
+
+    assert(cpu.execute(crnor_instruction));
+    assert((cpu.state.cr & (1u << (31 - 3))) != 0);
+
+    // Test CRNOR - source A set
+    cpu.reset(0x1000);
+    cpu.state.cr = (1u << (31 - 5));
+
+    assert(cpu.execute(crnor_instruction));
+    assert((cpu.state.cr & (1u << (31 - 3))) == 0);
+
+    // Test CRNOR - source B set
+    cpu.reset(0x1000);
+    cpu.state.cr = (1u << (31 - 7));
+
+    assert(cpu.execute(crnor_instruction));
+    assert((cpu.state.cr & (1u << (31 - 3))) == 0);
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
