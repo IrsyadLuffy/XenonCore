@@ -37,6 +37,22 @@ int main() {
     assert(cpu.execute(ori));
     assert(cpu.state.gpr[5] == (40u | 0x00F0u));
 
+    // Test XOR
+    cpu.reset(0x1000);
+
+    cpu.state.gpr[6] = 0xF0F0u;
+    cpu.state.gpr[8] = 0x0FF0u;
+
+    uint32_t xor_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (316u << 1);
+
+    assert(cpu.execute(xor_instruction));
+    assert(cpu.state.gpr[7] == 0xFF00u);
+
     std::cout << "All XenonCore CPU tests passed!\n";
 
     return 0;
