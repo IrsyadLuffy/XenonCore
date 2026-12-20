@@ -1,5 +1,6 @@
 
 #include "xenon/cpu.hpp"
+#include "xenon/memory.hpp"
 
 #include <cstdint>
 
@@ -14,6 +15,7 @@ void Cpu::reset(uint32_t entry_point) {
     state.pc = entry_point;
 }
 
+// Execute arithmetic and logical instructions.
 bool Cpu::execute(uint32_t instruction) {
     if (state.halted) {
         return false;
@@ -26,7 +28,7 @@ bool Cpu::execute(uint32_t instruction) {
 
     switch (opcode) {
 
-        // ADDI: Add Immediate
+        // ADDI
         case 14: {
             const int32_t imm =
                 static_cast<int16_t>(instruction & 0xFFFF);
@@ -39,7 +41,7 @@ bool Cpu::execute(uint32_t instruction) {
             break;
         }
 
-        // ADDIS: Add Immediate Shifted
+        // ADDIS
         case 15: {
             const int32_t imm =
                 static_cast<int16_t>(instruction & 0xFFFF);
@@ -52,28 +54,25 @@ bool Cpu::execute(uint32_t instruction) {
             break;
         }
 
-        // ORI: OR Immediate
+        // ORI
         case 24: {
-            const uint32_t rs = rt;
-            const uint32_t imm = instruction & 0xFFFF;
-
-            state.gpr[ra] = state.gpr[rs] | imm;
+            state.gpr[ra] =
+                state.gpr[rt] | (instruction & 0xFFFF);
             break;
         }
 
-        // ORIS: OR Immediate Shifted
+        // ORIS
         case 25: {
-            const uint32_t rs = rt;
-            const uint32_t imm =
-                (instruction & 0xFFFF) << 16;
-
-            state.gpr[ra] = state.gpr[rs] | imm;
+            state.gpr[ra] =
+                state.gpr[rt] |
+                ((instruction & 0xFFFF) << 16);
             break;
         }
 
         // Extended opcode instructions
         case 31: {
-            const uint32_t xo = (instruction >> 1) & 0x3FF;
+            const uint32_t xo =
+                (instruction >> 1) & 0x3FF;
 
             switch (xo) {
 
@@ -98,6 +97,58 @@ bool Cpu::execute(uint32_t instruction) {
 
         default:
             return false;
+    }
+
+    state.pc += 4;
+    return true;
+}
+
+// Execute memory instructions.
+bool Cpu::execute(uint32_t instruction, Memory& memory) {
+    if (state.halted) {
+        return false;
+    }
+
+    const uint32_t opcode = instruction >> 26;
+    const uint32_t rt = (instruction >> 21) & 0x1F;
+    const uint32_t ra = (instruction >> 16) & 0x1F;
+
+    const int32_t displacement =
+        static_cast<int16_t>(instruction & 0xFFFF);
+
+    const uint32_t base =
+        (ra == 0) ? 0 : state.gpr[ra];
+
+    const uint32_t address =
+        base + static_cast<uint32_t>(displacement);
+
+    switch (opcode) {
+
+        // LWZ: Load Word and Zero
+        case 32:
+            state.gpr[rt] = memory.read32(address);
+            break;
+
+        // LBZ: Load Byte and Zero
+        case 34:
+            state.gpr[rt] = memory.read8(address);
+            break;
+
+        // STW: Store Word
+        case 36:
+            memory.write32(address, state.gpr[rt]);
+            break;
+
+        // STB: Store Byte
+        case 38:
+            memory.write8(
+                address,
+                static_cast<uint8_t>(state.gpr[rt])
+            );
+            break;
+
+        default:
+            return execute(instruction);
     }
 
     state.pc += 4;
