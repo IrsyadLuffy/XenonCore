@@ -184,6 +184,23 @@ bool Cpu::execute(uint32_t instruction) {
 
                     break;
                 }
+                 
+                // CRXOR
+                case 193: {
+                    const uint32_t bit_bt = 1u << (31 - bt);
+                    const uint32_t bit_ba = 1u << (31 - ba);
+                    const uint32_t bit_bb = 1u << (31 - bb);
+
+                    const bool result =
+                        static_cast<bool>(state.cr & bit_ba) ^
+                        static_cast<bool>(state.cr & bit_bb);
+
+                    state.cr =
+                        (state.cr & ~bit_bt) |
+                        (result ? bit_bt : 0);
+
+                    break;
+                }
 
                 default:
                     return false;
