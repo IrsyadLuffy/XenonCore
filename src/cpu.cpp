@@ -156,6 +156,11 @@ bool Cpu::execute(uint32_t instruction) {
                         state.gpr[rt] | state.gpr[rb];
                     break;
 
+                // SUBF
+                case 40:
+                    state.gpr[rt] = state.gpr[rb] - state.gpr[ra];
+                    break;
+
                 default:
                     return false;
             }
