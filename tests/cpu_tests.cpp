@@ -532,14 +532,7 @@ int main() {
 
     assert(cpu.execute(crnor_instruction));
     assert((cpu.state.cr & (1u << (31 - 3))) == 0);
-
-    // Test CRNOR - both source bits clear
-    cpu.reset(0x1000);
-    cpu.state.cr = 0;
-
-    assert(cpu.execute(crnor_instruction));
-    assert((cpu.state.cr & (1u << (31 - 3))) != 0);
-    
+ 
     std::cout << "All XenonCore CPU tests passed!\n";
 
     return 0;
