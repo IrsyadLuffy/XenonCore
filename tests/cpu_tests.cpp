@@ -197,6 +197,28 @@ int main() {
     assert(cpu.execute(or_instruction));
     assert(cpu.state.gpr[7] == 0xF000000Fu);
 
+    // Test unconditional branch (B)
+    cpu.reset(0x1000);
+
+    uint32_t branch_instruction =
+        (18u << 26) |
+        8u;
+
+    assert(cpu.execute(branch_instruction));
+    assert(cpu.state.pc == 0x1008);
+
+    // Test unconditional branch with link (BL)
+    cpu.reset(0x1000);
+
+    uint32_t branch_link_instruction =
+        (18u << 26) |
+        8u |
+        1u;
+
+    assert(cpu.execute(branch_link_instruction));
+    assert(cpu.state.pc == 0x1008);
+    assert(cpu.state.lr == 0x1004);
+    
     std::cout << "All XenonCore CPU tests passed!\n";
 
     return 0;
