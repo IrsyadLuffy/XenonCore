@@ -651,6 +651,73 @@ int main() {
 
     // XER status bits must be cleared
     assert(cpu.state.xer == 0x00000005);
+
+    // Test MTCRF - update CR0 only
+    cpu.reset(0x1000);
+    cpu.state.cr = 0x12345678;
+    cpu.state.gpr[3] = 0xA2345678;
+
+    uint32_t mtcrf_instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (0x80u << 12) |
+        (144u << 1);
+
+    assert(cpu.execute(mtcrf_instruction));
+    assert(cpu.state.cr == 0xA2345678);
+
+    // Test MTCRF - update CR2 and CR5
+    cpu.reset(0x1000);
+    cpu.state.cr = 0xAAAAAAAA;
+    cpu.state.gpr[3] = 0x12345678;
+
+    mtcrf_instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (0x24u << 12) |
+        (144u << 1);
+
+    assert(cpu.execute(mtcrf_instruction));
+    assert(cpu.state.cr == 0xAA3AA6AA);
+
+    // Test MTCRF - reject reserved bit 20
+    cpu.reset(0x1000);
+    cpu.state.cr = 0x12345678;
+    cpu.state.gpr[3] = 0xFFFFFFFF;
+
+    mtcrf_instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (0x80u << 12) |
+        (1u << 20) |
+        (144u << 1);
+
+    assert(!cpu.execute(mtcrf_instruction));
+    assert(cpu.state.cr == 0x12345678);
+
+    // Test MTCRF - reject reserved bit 11
+    cpu.reset(0x1000);
+
+    mtcrf_instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (0x80u << 12) |
+        (1u << 11) |
+        (144u << 1);
+
+    assert(!cpu.execute(mtcrf_instruction));
+
+    // Test MTCRF - reject Rc bit
+    cpu.reset(0x1000);
+
+    mtcrf_instruction =
+        (31u << 26) |
+        (3u << 21) |
+        (0x80u << 12) |
+        (144u << 1) |
+        1u;
+
+    assert(!cpu.execute(mtcrf_instruction));
     
     std::cout << "All XenonCore CPU tests passed!\n";
 
