@@ -171,6 +171,11 @@ bool Cpu::execute(uint32_t instruction) {
                     state.gpr[ra] = state.gpr[rt] & state.gpr[rb];
                     break;
 
+                // ANDC
+                case 60:
+                    state.gpr[ra] = state.gpr[rt] & ~state.gpr[rb];
+                    break;
+
                 // NAND
                 case 476:
                     state.gpr[ra] = ~(state.gpr[rt] & state.gpr[rb]);
