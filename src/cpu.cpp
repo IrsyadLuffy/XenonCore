@@ -394,13 +394,15 @@ bool Cpu::execute(uint32_t instruction) {
                     const uint32_t fxm =
                         (instruction >> 12) & 0xFF;
 
-                    const uint32_t l =
-                        (instruction >> 20) & 0x1;
+                    const uint32_t reserved =
+                        ((instruction >> 20) & 0x1) |
+                        ((instruction >> 11) & 0x1) |
+                        (instruction & 0x1);
 
-                    if (l != 0) {
+                    if (reserved != 0) {
                         return false;
                     }
-                    
+
                     const uint32_t source =
                         state.gpr[rs];
 
