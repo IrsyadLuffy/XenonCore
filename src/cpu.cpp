@@ -136,6 +136,46 @@ bool Cpu::execute(uint32_t instruction) {
                 ((instruction & 0xFFFF) << 16);
             break;
         }
+        
+        // CR logical instructions
+        case 19: {
+            const uint32_t xo =
+                (instruction >> 1) & 0x3FF;
+
+            const uint32_t bt =
+                (instruction >> 21) & 0x1F;
+
+            const uint32_t ba =
+                (instruction >> 16) & 0x1F;
+
+            const uint32_t bb =
+                (instruction >> 11) & 0x1F;
+
+            switch (xo) {
+                // CRAND
+                case 257: {
+                    const uint32_t bit_bt = 1u << (31 - bt);
+                    const uint32_t bit_ba = 1u << (31 - ba);
+                    const uint32_t bit_bb = 1u << (31 - bb);
+
+                    const bool result =
+                        (state.cr & bit_ba) &&
+                        (state.cr & bit_bb);
+
+                    state.cr =
+                        (state.cr & ~bit_bt) |
+                        (result ? bit_bt : 0);
+
+                    break;
+                }
+
+                default:
+                    return false;
+            }
+
+            break;
+        }
+
 
         // Extended opcode instructions
         case 31: {
