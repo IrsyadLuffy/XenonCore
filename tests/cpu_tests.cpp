@@ -595,6 +595,21 @@ assert(cpu.state.cr == 0x91234567u);
     assert(cpu.state.gpr[7] == 0x40000000u);
     assert(cpu.state.cr == 0x51234567u);
 
+// Test shift amount of 31.
+cpu.reset(0x1000);
+cpu.state.gpr[6] = 0xFFFFFFFFu;
+cpu.state.gpr[8] = 31u;
+
+srw_instruction =
+    (31u << 26) |
+    (6u << 21) |
+    (7u << 16) |
+    (8u << 11) |
+    (536u << 1);
+
+assert(cpu.execute(srw_instruction));
+assert(cpu.state.gpr[7] == 1u);
+    
     // Test ADD
     cpu.reset(0x1000);
 
