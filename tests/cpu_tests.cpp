@@ -281,7 +281,56 @@ int main() {
     assert(cpu.execute(rlwinm_instruction));
     assert(cpu.state.gpr[7] == 0x80000000u);
     assert(cpu.state.cr == 0x91234567u);
+    
+    // Test RLWIMI - Rotate Left Word Immediate Then Mask Insert
 
+    // Test insertion with a full mask.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x12345678u;
+    cpu.state.gpr[7] = 0xAAAAAAAAu;
+
+    uint32_t rlwimi_instruction =
+        (20u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (0u << 6) |
+        (31u << 1);
+
+    assert(cpu.execute(rlwimi_instruction));
+    assert(cpu.state.gpr[7] == 0x34567812u);
+
+    // Test insertion while preserving bits outside the mask.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0xFFFFFFFFu;
+    cpu.state.gpr[7] = 0x12345678u;
+
+    rlwimi_instruction =
+        (20u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (0u << 6) |
+        (15u << 1);
+
+    assert(cpu.execute(rlwimi_instruction));
+    assert(cpu.state.gpr[7] == 0xFFFF5678u);
+
+    // Test insertion with a wrapping mask.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x12345678u;
+    cpu.state.gpr[7] = 0x55555555u;
+
+    rlwimi_instruction =
+        (20u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (28u << 6) |
+        (3u << 1);
+
+    assert(cpu.execute(rlwimi_instruction));
+    assert(cpu.state.gpr[7] == 0x15555558u);
+    
     // Test ADD
     cpu.reset(0x1000);
 
