@@ -176,24 +176,6 @@ bool Cpu::execute(uint32_t instruction) {
 
                     break;
                 }
-
-                // MFCR - Move From Condition Register
-                case 19: {
-                    const uint32_t reserved =
-                        ((instruction >> 11) & 0x3FF) |
-                        (instruction & 0x1);
-
-                    if (reserved != 0) {
-                        return false;
-                    }
-
-                    const uint32_t rt =
-                        (instruction >> 21) & 0x1F;
-
-                    state.gpr[rt] = state.cr;
-
-                    break;
-                }
                 
                 // CRAND
                 case 257: {
@@ -420,6 +402,23 @@ bool Cpu::execute(uint32_t instruction) {
                     state.xer &= ~0xE0000000u;
 
                     break;
+             }
+                // MFCR - Move From Condition Register
+                case 19: {
+                    const uint32_t reserved =
+                        ((instruction >> 11) & 0x3FF) |
+                        (instruction & 0x1);
+
+                    if (reserved != 0) {
+                        return false;
+             }
+
+                   const uint32_t rt =
+                       (instruction >> 21) & 0x1F;
+
+                       state.gpr[rt] = state.cr;
+
+               break;
              }
                 
                 // MTCRF - Move To Condition Register Fields
