@@ -408,6 +408,36 @@ int main() {
     assert(cpu.execute(cmpw_negative_instruction));
     assert((cpu.state.cr >> 28) == 0x9);
 
+    // Test CMPW - reject L bit (64-bit comparison form)
+    cpu.reset(0x1000);
+    cpu.state.cr = 0x12345678;
+
+    uint32_t cmpw_invalid_l =
+        cmpw_negative_instruction | (1u << 21);
+
+    assert(!cpu.execute(cmpw_invalid_l));
+    assert(cpu.state.cr == 0x12345678);
+
+    // Test CMPW - reject reserved bit 22
+    cpu.reset(0x1000);
+    cpu.state.cr = 0x12345678;
+
+    uint32_t cmpw_invalid_reserved =
+        cmpw_negative_instruction | (1u << 22);
+
+    assert(!cpu.execute(cmpw_invalid_reserved));
+    assert(cpu.state.cr == 0x12345678);
+
+    // Test CMPW - reject Rc bit
+    cpu.reset(0x1000);
+    cpu.state.cr = 0x12345678;
+
+    uint32_t cmpw_invalid_rc =
+        cmpw_negative_instruction | 1u;
+
+    assert(!cpu.execute(cmpw_invalid_rc));
+    assert(cpu.state.cr == 0x12345678);
+    
     // Test CRAND - both source bits set
     cpu.reset(0x1000);
 
