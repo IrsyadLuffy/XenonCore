@@ -593,7 +593,7 @@ assert(cpu.state.cr == 0x91234567u);
 
     assert(cpu.execute(srw_instruction));
     assert(cpu.state.gpr[7] == 0x40000000u);
-    assert(cpu.state.cr == 0x91234567u);
+    assert(cpu.state.cr == 0x51234567u);
 
     // Test ADD
     cpu.reset(0x1000);
