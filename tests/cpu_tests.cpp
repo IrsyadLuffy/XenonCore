@@ -530,7 +530,104 @@ slw_instruction =
 assert(!cpu.execute(slw_instruction));
 assert(cpu.state.gpr[7] == 0u);
 assert(cpu.state.pc == 0x1000u);    
-    
+        
+    // Test SRW - Shift Right Word
+
+    // Test normal shift.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x12345678u;
+    cpu.state.gpr[8] = 4u;
+
+    uint32_t srw_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (536u << 1);
+
+    assert(cpu.execute(srw_instruction));
+    assert(cpu.state.gpr[7] == 0x01234567u);
+
+    // Test zero shift.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x87654321u;
+    cpu.state.gpr[8] = 0u;
+
+    srw_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (536u << 1);
+
+    assert(cpu.execute(srw_instruction));
+    assert(cpu.state.gpr[7] == 0x87654321u);
+
+    // Test shift amount of 32.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x12345678u;
+    cpu.state.gpr[8] = 32u;
+
+    srw_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (536u << 1);
+
+    assert(cpu.execute(srw_instruction));
+    assert(cpu.state.gpr[7] == 0u);
+
+    // Test shift amount of 63.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0xFFFFFFFFu;
+    cpu.state.gpr[8] = 63u;
+
+    srw_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (536u << 1);
+
+    assert(cpu.execute(srw_instruction));
+    assert(cpu.state.gpr[7] == 0u);
+
+    // Test Rc - update CR0 and preserve other CR fields.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000000u;
+    cpu.state.gpr[8] = 1u;
+    cpu.state.cr = 0x01234567u;
+    cpu.state.xer = 0x80000000u;
+
+    srw_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (536u << 1) |
+        1u;
+
+    assert(cpu.execute(srw_instruction));
+    assert(cpu.state.gpr[7] == 0x40000000u);
+    assert(cpu.state.cr == 0x91234567u);
+
+    // Test reserved-bit rejection.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x12345678u;
+    cpu.state.gpr[8] = 4u;
+
+    srw_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (1u << 10) |
+        (536u << 1);
+
+    assert(!cpu.execute(srw_instruction));
+    assert(cpu.state.gpr[7] == 0u);
+    assert(cpu.state.pc == 0x1000u);
     // Test ADD
     cpu.reset(0x1000);
 
