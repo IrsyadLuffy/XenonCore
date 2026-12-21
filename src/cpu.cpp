@@ -699,9 +699,6 @@ case 24: {
 
 // SRW - Shift Right Word
 case 536: {
-    if (instruction & (1u << 10)) {
-        return false;
-    }
 
     const uint32_t shift = state.gpr[rb] & 0x3F;
     const uint32_t source = state.gpr[rt];
