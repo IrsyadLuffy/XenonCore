@@ -463,7 +463,7 @@ int main() {
     assert(cpu.execute(crand_instruction));
     assert((cpu.state.cr & (1u << (31 - 3))) == 0);
 
-        // Test CROR - both source bits set
+    // Test CROR - both source bits set
     cpu.reset(0x1000);
 
     cpu.state.cr =
