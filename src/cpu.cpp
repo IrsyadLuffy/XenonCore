@@ -463,6 +463,17 @@ bool Cpu::execute(uint32_t instruction) {
 
                     break;
                 }
+
+                // CNTLZW - Count Leading Zeros Word
+                case 26: {
+                    const uint32_t source = state.gpr[rt];
+
+                    state.gpr[ra] = (source == 0)
+                        ? 32
+                        : static_cast<uint32_t>(__builtin_clz(source));
+
+                    break;
+                 }
                 
                 // ADD
                 case 266:
