@@ -200,7 +200,88 @@ int main() {
 
     assert(cpu.execute(cntlzw_instruction));
     assert(cpu.state.gpr[6] == 8u);
-    
+
+    // Test RLWINM - Rotate Left Word Immediate Then AND with Mask
+
+    // Test rotation with a full mask.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x12345678u;
+
+    uint32_t rlwinm_instruction =
+        (21u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (0u << 6) |
+        (31u << 1);
+
+    assert(cpu.execute(rlwinm_instruction));
+    assert(cpu.state.gpr[7] == 0x34567812u);
+
+    // Test masking without wraparound.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0xFFFFFFFFu;
+
+    rlwinm_instruction =
+        (21u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (0u << 11) |
+        (8u << 6) |
+        (15u << 1);
+
+    assert(cpu.execute(rlwinm_instruction));
+    assert(cpu.state.gpr[7] == 0x00FF0000u);
+
+    // Test masking with wraparound.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0xA1234567u;
+
+    rlwinm_instruction =
+        (21u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (0u << 11) |
+        (28u << 6) |
+        (3u << 1);
+
+    assert(cpu.execute(rlwinm_instruction));
+    assert(cpu.state.gpr[7] == 0xA0000007u);
+
+    // Test zero shift.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x87654321u;
+
+    rlwinm_instruction =
+        (21u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (0u << 11) |
+        (0u << 6) |
+        (31u << 1);
+
+    assert(cpu.execute(rlwinm_instruction));
+    assert(cpu.state.gpr[7] == 0x87654321u);
+
+    // Test Rc - update CR0 and preserve other CR fields.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000000u;
+    cpu.state.cr = 0x01234567u;
+    cpu.state.xer = 0x80000000u;
+
+    rlwinm_instruction =
+        (21u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (0u << 11) |
+        (0u << 6) |
+        (31u << 1) |
+        1u;
+
+    assert(cpu.execute(rlwinm_instruction));
+    assert(cpu.state.gpr[7] == 0x80000000u);
+    assert(cpu.state.cr == 0x91234567u);
+
     // Test ADD
     cpu.reset(0x1000);
 
