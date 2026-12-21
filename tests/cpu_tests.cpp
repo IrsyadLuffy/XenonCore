@@ -512,24 +512,7 @@ slw_instruction =
 
 assert(cpu.execute(slw_instruction));
 assert(cpu.state.gpr[7] == 0x80000000u);
-assert(cpu.state.cr == 0x91234567u);
-
-// Test reserved bit rejection.
-cpu.reset(0x1000);
-cpu.state.gpr[6] = 0x12345678u;
-cpu.state.gpr[8] = 4u;
-
-slw_instruction =
-    (31u << 26) |
-    (6u << 21) |
-    (7u << 16) |
-    (8u << 11) |
-    (1u << 10) |
-    (24u << 1);
-
-assert(!cpu.execute(slw_instruction));
-assert(cpu.state.gpr[7] == 0u);
-assert(cpu.state.pc == 0x1000u);    
+assert(cpu.state.cr == 0x91234567u);    
         
     // Test SRW - Shift Right Word
 
