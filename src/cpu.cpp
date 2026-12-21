@@ -136,7 +136,68 @@ bool Cpu::execute(uint32_t instruction) {
                 ((instruction & 0xFFFF) << 16);
             break;
         }
+// RLWIMI - Rotate Left Word Immediate Then Mask Insert
+case 20: {
+    const uint32_t sh =
+        (instruction >> 11) & 0x1F;
 
+    const uint32_t mb =
+        (instruction >> 6) & 0x1F;
+
+    const uint32_t me =
+        (instruction >> 1) & 0x1F;
+
+    const uint32_t source = state.gpr[rt];
+
+    // Rotate the source register left.
+    const uint32_t rotated =
+        (source << sh) |
+        (source >> ((32 - sh) & 0x1F));
+
+    // Construct the PowerPC MSB-first mask.
+    uint32_t mask = 0;
+    uint32_t bit = mb;
+
+    while (true) {
+        mask |= 1u << (31 - bit);
+
+        if (bit == me) {
+            break;
+        }
+
+        bit = (bit + 1) & 0x1F;
+    }
+
+    // Insert selected rotated bits into the destination.
+    const uint32_t result =
+        (state.gpr[ra] & ~mask) |
+        (rotated & mask);
+
+    state.gpr[ra] = result;
+
+    // Update CR0 when Rc is set.
+    if (instruction & 1u) {
+        uint32_t cr0 = 0;
+
+        if (result & 0x80000000u) {
+            cr0 |= 0x8;
+        } else if (result == 0) {
+            cr0 |= 0x2;
+        } else {
+            cr0 |= 0x4;
+        }
+
+        if (state.xer & 0x80000000u) {
+            cr0 |= 0x1;
+        }
+
+        state.cr =
+            (state.cr & 0x0FFFFFFFu) |
+            (cr0 << 28);
+    }
+
+    break;
+}
         // RLWINM - Rotate Left Word Immediate Then AND with Mask
         case 21: {
             const uint32_t sh =
