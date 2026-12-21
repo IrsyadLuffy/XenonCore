@@ -373,6 +373,14 @@ bool Cpu::execute(uint32_t instruction) {
 
                 // MCRXR - Move XER to Condition Register
                 case 512: {
+                        
+                    const uint32_t reserved =
+                        ((instruction >> 11) & 0xFFF) |
+                        (instruction & 0x1);
+
+                    if (reserved != 0) {
+                        return false;
+                    }
                     const uint32_t bf =
                         (instruction >> 23) & 0x07;
 
