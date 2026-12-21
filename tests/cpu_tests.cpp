@@ -609,6 +609,23 @@ srw_instruction =
 
 assert(cpu.execute(srw_instruction));
 assert(cpu.state.gpr[7] == 1u);
+
+// Test Rc disabled - preserve condition register.
+cpu.reset(0x1000);
+cpu.state.gpr[6] = 0x80000000u;
+cpu.state.gpr[8] = 1u;
+cpu.state.cr = 0x12345678u;
+
+srw_instruction =
+    (31u << 26) |
+    (6u << 21) |
+    (7u << 16) |
+    (8u << 11) |
+    (536u << 1);
+
+assert(cpu.execute(srw_instruction));
+assert(cpu.state.gpr[7] == 0x40000000u);
+assert(cpu.state.cr == 0x12345678u);
     
     // Test ADD
     cpu.reset(0x1000);
