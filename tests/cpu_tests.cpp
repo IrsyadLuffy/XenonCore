@@ -682,6 +682,36 @@ int main() {
     // XER status bits must be cleared
     assert(cpu.state.xer == 0x00000005);
 
+    // Test MCRXR - reject reserved bit 11
+    cpu.reset(0x1000);
+    cpu.state.cr = 0x12345678;
+    cpu.state.xer = 0xE0000000u;
+
+    uint32_t mcrxr_invalid =
+        (31u << 26) |
+        (2u << 23) |
+        (512u << 1) |
+        (1u << 11);
+
+    assert(!cpu.execute(mcrxr_invalid));
+    assert(cpu.state.cr == 0x12345678);
+    assert(cpu.state.xer == 0xE0000000u);
+
+    // Test MCRXR - reject Rc bit
+    cpu.reset(0x1000);
+    cpu.state.cr = 0x87654321;
+    cpu.state.xer = 0xE0000000u;
+
+    mcrxr_invalid =
+        (31u << 26) |
+        (2u << 23) |
+        (512u << 1) |
+        1u;
+
+    assert(!cpu.execute(mcrxr_invalid));
+    assert(cpu.state.cr == 0x87654321);
+    assert(cpu.state.xer == 0xE0000000u);
+
     // Test MTCRF - update CR0 only
     cpu.reset(0x1000);
     cpu.state.cr = 0x12345678;
