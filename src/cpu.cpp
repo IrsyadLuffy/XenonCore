@@ -329,6 +329,16 @@ bool Cpu::execute(uint32_t instruction) {
 
             // CMPW - Compare Word
             case 0: {
+                const uint32_t l =
+                    (instruction >> 21) & 0x1;
+
+                const uint32_t reserved =
+                    ((instruction >> 22) & 0x1) |
+                    (instruction & 0x1);
+
+                if (l != 0 || reserved != 0) {
+                    return false;
+                }
                 const uint32_t bf = (instruction >> 23) & 0x07;
 
                 const int32_t lhs =
