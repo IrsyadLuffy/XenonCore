@@ -626,6 +626,93 @@ srw_instruction =
 assert(cpu.execute(srw_instruction));
 assert(cpu.state.gpr[7] == 0x40000000u);
 assert(cpu.state.cr == 0x12345678u);
+        
+    // Test SRAW - Shift Right Algebraic Word
+
+    // Test positive source.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x00000040u;
+    cpu.state.gpr[8] = 2u;
+
+    uint32_t sraw_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (792u << 1);
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0x00000010u);
+
+    // Test negative source.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0xFFFFFFF0u;
+    cpu.state.gpr[8] = 2u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0xFFFFFFFCu);
+
+    // Test shift amount of 31.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000000u;
+    cpu.state.gpr[8] = 31u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0xFFFFFFFFu);
+
+    // Test shift amount of 32.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000000u;
+    cpu.state.gpr[8] = 32u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0xFFFFFFFFu);
+
+    // Test shift amount of 32 with positive source.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x40000000u;
+    cpu.state.gpr[8] = 32u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0u);
+
+     // Test shift amount of 63.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000000u;
+    cpu.state.gpr[8] = 63u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0xFFFFFFFFu);
+
+    // Test XER CA when shifting out nonzero bits.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000003u;
+    cpu.state.gpr[8] = 1u;
+    cpu.state.xer = 0u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0xC0000001u);
+    assert(cpu.state.xer & 0x20000000u);    
+
+    // Test XER CA remains clear when shifted-out bits are zero.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000000u;
+    cpu.state.gpr[8] = 1u;
+    cpu.state.xer = 0u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0xC0000000u);
+    assert((cpu.state.xer & 0x20000000u) == 0u);
+
+    // Test SRAW preserves XER bits other than CA.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000003u;
+    cpu.state.gpr[8] = 1u;
+    cpu.state.xer = 0xC0000000u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0xC0000001u);
+    assert(cpu.state.xer == 0xE0000000u);
     
     // Test ADD
     cpu.reset(0x1000);
