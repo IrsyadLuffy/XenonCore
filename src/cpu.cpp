@@ -731,7 +731,50 @@ case 536: {
 
     break;
 }
-                
+         // SRAW - Shift Right Algebraic Word
+        case 792: {
+            const uint32_t shift = state.gpr[rb] & 0x3F;
+            const uint32_t source = state.gpr[rt];
+            const int32_t signed_source =
+                static_cast<int32_t>(source);
+
+                        uint32_t result = source;
+
+            if (shift >= 32) {
+                result = (signed_source < 0)
+                    ? 0xFFFFFFFFu
+                    : 0u;
+            } else if (shift != 0) {
+                result = source >> shift;
+
+                if (signed_source < 0) {
+                    result |= (~0u << (32 - shift));
+                }
+            }
+
+            state.gpr[ra] = result;
+
+            // Update XER CA when bits shifted out are nonzero
+            // and the original source is negative.
+            bool carry = false;
+
+            if (signed_source < 0 && shift != 0) {
+                if (shift >= 32) {
+                    carry = true;
+                } else {
+                    const uint32_t mask = (1u << shift) - 1u;
+                    carry = (source & mask) != 0;
+                }
+            }
+
+            if (carry) {
+                state.xer |= 0x20000000u;
+            } else {
+                state.xer &= ~0x20000000u;
+            }
+
+            break;
+        }               
                 // ADD
                 case 266:
                     state.gpr[rt] =
