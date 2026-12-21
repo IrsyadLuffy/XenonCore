@@ -165,6 +165,42 @@ int main() {
     assert(cpu.execute(subf_instruction));
     assert(cpu.state.gpr[7] == 0x00000020u);
 
+    // Test CNTLZW - Count Leading Zeros Word
+
+    // Zero input should return 32.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x00000000u;
+
+    uint32_t cntlzw_instruction =
+        (31u << 26) |
+        (7u << 21) |
+        (6u << 16) |
+        (26u << 1);
+
+    assert(cpu.execute(cntlzw_instruction));
+    assert(cpu.state.gpr[7] == 32u);
+
+    // Highest bit set should return 0.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000000u;
+
+    assert(cpu.execute(cntlzw_instruction));
+    assert(cpu.state.gpr[7] == 0u);
+
+    // Lowest bit set should return 31.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x00000001u;
+
+    assert(cpu.execute(cntlzw_instruction));
+    assert(cpu.state.gpr[7] == 31u);
+
+    // 0x00F00000 should return 8.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x00F00000u;
+
+    assert(cpu.execute(cntlzw_instruction));
+    assert(cpu.state.gpr[7] == 8u);
+    
     // Test ADD
     cpu.reset(0x1000);
 
