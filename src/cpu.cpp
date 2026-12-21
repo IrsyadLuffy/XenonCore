@@ -656,6 +656,46 @@ case 20: {
 
                     break;
                  }
+
+                // SLW - Shift Left Word
+case 24: {
+        if (instruction & (1u << 10)) {
+        return false;
+    }
+    const uint32_t shift = state.gpr[rb] & 0x3F;
+    const uint32_t source = state.gpr[rt];
+
+    uint32_t result = 0;
+
+    if (shift < 32) {
+        result = source << shift;
+    }
+
+    state.gpr[ra] = result;
+
+    // Update CR0 when Rc is set.
+    if (instruction & 1u) {
+        uint32_t cr0 = 0;
+
+        if (result & 0x80000000u) {
+            cr0 |= 0x8;
+        } else if (result == 0) {
+            cr0 |= 0x2;
+        } else {
+            cr0 |= 0x4;
+        }
+
+        if (state.xer & 0x80000000u) {
+            cr0 |= 0x1;
+        }
+
+        state.cr =
+            (state.cr & 0x0FFFFFFFu) |
+            (cr0 << 28);
+    }
+
+    break;
+}
                 
                 // ADD
                 case 266:
