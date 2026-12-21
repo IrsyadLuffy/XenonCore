@@ -396,6 +396,42 @@ int main() {
 
     assert(cpu.execute(rlwnm_instruction));
     assert(cpu.state.gpr[7] == 0x87654321u);
+
+    // Test shift amount greater than 31.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x12345678u;
+    cpu.state.gpr[8] = 36u;
+
+    rlwnm_instruction =
+        (23u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (0u << 6) |
+        (31u << 1);
+
+    assert(cpu.execute(rlwnm_instruction));
+    assert(cpu.state.gpr[7] == 0x23456781u);
+
+    // Test Rc - update CR0 and preserve other CR fields.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000000u;
+    cpu.state.gpr[8] = 4u;
+    cpu.state.cr = 0x01234567u;
+    cpu.state.xer = 0x80000000u;
+
+    rlwnm_instruction =
+        (23u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (0u << 6) |
+        (31u << 1) |
+        1u;
+
+    assert(cpu.execute(rlwnm_instruction));
+    assert(cpu.state.gpr[7] == 0x00000008u);
+    assert(cpu.state.cr == 0x51234567u);
     
     // Test ADD
     cpu.reset(0x1000);
