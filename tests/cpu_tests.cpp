@@ -330,6 +330,72 @@ int main() {
 
     assert(cpu.execute(rlwimi_instruction));
     assert(cpu.state.gpr[7] == 0x15555558u);
+
+    // Test RLWNM - Rotate Left Word Then AND with Mask
+
+    // Test full mask with a four-bit rotation.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x12345678u;
+    cpu.state.gpr[8] = 4u;
+
+    uint32_t rlwnm_instruction =
+        (23u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (0u << 6) |
+        (31u << 1);
+
+    assert(cpu.execute(rlwnm_instruction));
+    assert(cpu.state.gpr[7] == 0x23456781u);
+
+    // Test partial mask without wrapping.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x12345678u;
+    cpu.state.gpr[8] = 4u;
+
+    rlwnm_instruction =
+        (23u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (8u << 6) |
+        (15u << 1);
+
+    assert(cpu.execute(rlwnm_instruction));
+    assert(cpu.state.gpr[7] == 0x00450000u);
+
+    // Test mask with wrapping.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x12345678u;
+    cpu.state.gpr[8] = 4u;
+
+    rlwnm_instruction =
+        (23u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (28u << 6) |
+        (3u << 1);
+
+    assert(cpu.execute(rlwnm_instruction));
+    assert(cpu.state.gpr[7] == 0x20000001u);
+
+    // Test zero shift.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x87654321u;
+    cpu.state.gpr[8] = 0u;
+
+    rlwnm_instruction =
+        (23u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (0u << 6) |
+        (31u << 1);
+
+    assert(cpu.execute(rlwnm_instruction));
+    assert(cpu.state.gpr[7] == 0x87654321u);
     
     // Test ADD
     cpu.reset(0x1000);
