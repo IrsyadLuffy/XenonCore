@@ -714,6 +714,20 @@ assert(cpu.state.cr == 0x12345678u);
     assert(cpu.state.gpr[7] == 0xC0000001u);
     assert(cpu.state.xer == 0xE0000000u);
     
+    // Test SRAW with Rc set updates CR0 and preserves CR1-CR7.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000000u;
+    cpu.state.gpr[8] = 1u;
+    cpu.state.xer = 0x80000000u;
+    cpu.state.cr = 0x01234567u;
+
+    uint32_t sraw_record_instruction = sraw_instruction | 1u;
+
+    assert(cpu.execute(sraw_record_instruction));
+    assert(cpu.state.gpr[7] == 0xC0000000u);
+    assert((cpu.state.cr >> 28) == 0x9u);
+    assert((cpu.state.cr & 0x0FFFFFFFu) == 0x01234567u);
+
     // Test ADD
     cpu.reset(0x1000);
 
