@@ -754,6 +754,27 @@ case 536: {
 
             state.gpr[ra] = result;
 
+            // Update CR0 when Rc is set.
+            if (instruction & 1u) {
+                uint32_t cr0 = 0;
+
+                if (result & 0x80000000u) {
+                    cr0 |= 0x8;
+                } else if (result == 0) {
+                    cr0 |= 0x2;
+                } else {
+                    cr0 |= 0x4;
+                }
+
+                if (state.xer & 0x80000000u) {
+                    cr0 |= 0x1;
+                }
+
+                state.cr =
+                    (state.cr & 0x0FFFFFFFu) |
+                    (cr0 << 28);
+            }
+
             // Update XER CA when bits shifted out are nonzero
             // and the original source is negative.
             bool carry = false;
