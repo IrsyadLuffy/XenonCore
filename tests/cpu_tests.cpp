@@ -728,6 +728,35 @@ assert(cpu.state.cr == 0x12345678u);
     assert((cpu.state.cr >> 28) == 0x9u);
     assert((cpu.state.cr & 0x0FFFFFFFu) == 0x01234567u);
 
+    // Test SRAW shift zero clears CA and leaves the source unchanged.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x87654321u;
+    cpu.state.gpr[8] = 0u;
+    cpu.state.xer = 0x20000000u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0x87654321u);
+    assert((cpu.state.xer & 0x20000000u) == 0u);
+
+    // Test SRAW shift 32 sets CA for a negative source.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000000u;
+    cpu.state.gpr[8] = 32u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0xFFFFFFFFu);
+    assert((cpu.state.xer & 0x20000000u) != 0u);
+
+    // Test SRAW shift 32 clears CA for a positive source.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x7FFFFFFFu;
+    cpu.state.gpr[8] = 32u;
+    cpu.state.xer = 0x20000000u;
+
+    assert(cpu.execute(sraw_instruction));
+    assert(cpu.state.gpr[7] == 0u);
+    assert((cpu.state.xer & 0x20000000u) == 0u);
+
     // Test ADD
     cpu.reset(0x1000);
 
