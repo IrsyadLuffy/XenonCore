@@ -512,7 +512,24 @@ slw_instruction =
 
 assert(cpu.execute(slw_instruction));
 assert(cpu.state.gpr[7] == 0x80000000u);
-assert(cpu.state.cr == 0x91234567u);    
+assert(cpu.state.cr == 0x91234567u);
+
+// Verify SLW uses only the low six shift-count bits and preserves XER.
+cpu.reset(0x1000);
+cpu.state.gpr[6] = 0x00000003u;
+cpu.state.gpr[8] = 0xFFFFFFC1u;
+cpu.state.xer = 0xE0000000u;
+
+slw_instruction =
+    (31u << 26) |
+    (6u << 21) |
+    (7u << 16) |
+    (8u << 11) |
+    (24u << 1);
+
+assert(cpu.execute(slw_instruction));
+assert(cpu.state.gpr[7] == 0x00000006u);
+assert(cpu.state.xer == 0xE0000000u);
         
     // Test SRW - Shift Right Word
 
@@ -545,6 +562,23 @@ assert(cpu.state.cr == 0x91234567u);
 
     assert(cpu.execute(srw_instruction));
     assert(cpu.state.gpr[7] == 0x87654321u);
+
+    // Verify SRW uses only the low six shift-count bits and preserves XER.
+    cpu.reset(0x1000);
+    cpu.state.gpr[6] = 0x80000003u;
+    cpu.state.gpr[8] = 0xFFFFFFC1u;
+    cpu.state.xer = 0xE0000000u;
+
+    srw_instruction =
+        (31u << 26) |
+        (6u << 21) |
+        (7u << 16) |
+        (8u << 11) |
+        (536u << 1);
+
+    assert(cpu.execute(srw_instruction));
+    assert(cpu.state.gpr[7] == 0x40000001u);
+    assert(cpu.state.xer == 0xE0000000u);
 
     // Test shift amount of 32.
     cpu.reset(0x1000);
